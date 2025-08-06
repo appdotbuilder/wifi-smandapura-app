@@ -1,9 +1,19 @@
 
+import { db } from '../db';
+import { complaintsTable } from '../db/schema';
 import { type Complaint } from '../schema';
+import { desc } from 'drizzle-orm';
 
-export async function getComplaints(): Promise<Complaint[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to fetch all complaints from the database.
-    // This will be used by administrators to view and manage complaints.
-    return Promise.resolve([]);
-}
+export const getComplaints = async (): Promise<Complaint[]> => {
+  try {
+    const results = await db.select()
+      .from(complaintsTable)
+      .orderBy(desc(complaintsTable.submitted_at))
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch complaints:', error);
+    throw error;
+  }
+};

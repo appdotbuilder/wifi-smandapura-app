@@ -1,17 +1,25 @@
 
+import { db } from '../db';
+import { surveysTable } from '../db/schema';
 import { type CreateSurveyInput, type Survey } from '../schema';
 
-export async function createSurvey(input: CreateSurveyInput): Promise<Survey> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is to create a new survey response and persist it in the database.
-    // Should validate the input data and save the survey response with a timestamp.
-    return Promise.resolve({
-        id: 1,
+export const createSurvey = async (input: CreateSurveyInput): Promise<Survey> => {
+  try {
+    // Insert survey record
+    const result = await db.insert(surveysTable)
+      .values({
         class_type: input.class_type,
         speed_rating: input.speed_rating,
         stability_rating: input.stability_rating,
         usable_during_lessons: input.usable_during_lessons,
-        general_suggestions: input.general_suggestions || null,
-        submitted_at: new Date()
-    } as Survey);
-}
+        general_suggestions: input.general_suggestions || null
+      })
+      .returning()
+      .execute();
+
+    return result[0];
+  } catch (error) {
+    console.error('Survey creation failed:', error);
+    throw error;
+  }
+};
